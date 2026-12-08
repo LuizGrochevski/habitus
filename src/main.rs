@@ -93,8 +93,15 @@ fn within_window(target: &str, current: &str) -> bool {
 
 fn main() -> Result<()> {
     let cli = Cli::parse();
-    let conn = db::init_db("habitus.db")?;
     let today = Local::now().date_naive();
+    let db_path = dirs::data_dir()
+    .expect("não foi possível determinar o diretório de dados do usuário")
+    .join("habitus")
+    .join("habitus.db");
+
+    std::fs::create_dir_all(db_path.parent().unwrap())?;
+
+    let conn = db::init_db(db_path.to_str().unwrap())?;
 
     match cli.command {
         Commands::Habit { name } => {
